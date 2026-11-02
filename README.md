@@ -13,6 +13,14 @@ npm run typecheck
 npm start           # http://localhost:3000
 ```
 
+## Running the tests
+
+The tests need Node 24 (see `.node-version`).
+
+```sh
+npm test
+```
+
 ## How pricing works
 
 All money is whole cents.
