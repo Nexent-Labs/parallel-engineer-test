@@ -60,7 +60,7 @@ export function quote(items: readonly OrderItem[], code?: string): Quote {
       throw new OrderError("bad_quantity", `At most ${MAX_QUANTITY} of ${sku} fit in one order.`);
     }
     const subtotal = p.price * quantity;
-    const bulk = quantity > BULK_MINIMUM ? (subtotal * BULK_PERCENT) / 100 : 0;
+    const bulk = quantity >= BULK_MINIMUM ? Math.round((subtotal * BULK_PERCENT) / 100) : 0;
     return { sku, name: p.name, unitPrice: p.price, quantity, subtotal, discount: 0, bulk, tax: 0 };
   });
 
@@ -76,7 +76,7 @@ export function quote(items: readonly OrderItem[], code?: string): Quote {
   lines.forEach((l, i) => {
     l.discount = discounts[i];
   });
-  const taxes = allocate(tax, lines.map((l) => l.subtotal - l.discount));
+  const taxes = allocate(tax, lines.map((l) => l.subtotal - l.discount - l.bulk));
   lines.forEach((l, i) => {
     l.tax = taxes[i];
   });
