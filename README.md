@@ -22,7 +22,7 @@ All money is whole cents.
    - `WELCOME10`: 10% off the subtotal.
    - `SAVE5`: $5 off a subtotal of $25 or more.
 3. **Bulk discount:** 5% off a line of 10 or more of one product, rounded to the nearest cent. It comes off after any discount code.
-4. **Shipping:** $4.99, and free when the subtotal after discounts is $50 or more.
+4. **Shipping:** $4.99, and free when the subtotal after discounts and the bulk discount is $50 or more.
 5. **Tax:** 8% of the subtotal after discounts and the bulk discount, rounded to the nearest cent. Shipping is not taxed.
 6. **Total:** the subtotal after discounts and the bulk discount, plus tax, plus shipping.
 
