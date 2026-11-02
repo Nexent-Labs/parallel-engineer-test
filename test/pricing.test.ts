@@ -91,3 +91,14 @@ test("splits tax across lines in proportion to what each costs after the bulk di
   const q = quote([{ sku: "MUG-01", quantity: 20 }, { sku: "KET-03", quantity: 1 }]);
   assert.deepEqual(q.lines.map((l) => l.tax), [2736, 256]);
 });
+
+test("takes the bulk discount after the discount code and judges free shipping after both", () => {
+  const q = quote([{ sku: "MUG-01", quantity: 10 }], "WELCOME10");
+  assert.equal(q.discount, 1800);
+  assert.equal(q.bulk, 810);
+  assert.equal(q.lines[0].bulk, 810);
+
+  const cheap = quote([{ sku: "TEA-02", quantity: 10 }], "SAVE5");
+  assert.equal(cheap.bulk, Math.round(((cheap.subtotal - 500) * 5) / 100));
+  assert.equal(cheap.shipping, cheap.subtotal - 500 - cheap.bulk >= 5000 ? 0 : 499);
+});

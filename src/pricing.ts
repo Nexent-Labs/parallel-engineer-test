@@ -60,22 +60,22 @@ export function quote(items: readonly OrderItem[], code?: string): Quote {
       throw new OrderError("bad_quantity", `At most ${MAX_QUANTITY} of ${sku} fit in one order.`);
     }
     const subtotal = p.price * quantity;
-    const bulk = quantity >= BULK_MINIMUM ? Math.round((subtotal * BULK_PERCENT) / 100) : 0;
-    return { sku, name: p.name, unitPrice: p.price, quantity, subtotal, discount: 0, bulk, tax: 0 };
+    return { sku, name: p.name, unitPrice: p.price, quantity, subtotal, discount: 0, bulk: 0, tax: 0 };
   });
 
   const subtotal = lines.reduce((sum, l) => sum + l.subtotal, 0);
   const applied = code === undefined || code.trim() === "" ? null : applyCode(code, subtotal);
   const discount = applied?.discount ?? 0;
   const discounted = subtotal - discount;
-  const shipping = discounted >= FREE_SHIPPING_MINIMUM ? 0 : SHIPPING;
-  const bulk = lines.reduce((sum, l) => sum + l.bulk, 0);
-  const tax = Math.round(((discounted - bulk) * TAX_PERCENT) / 100);
 
   const discounts = allocate(discount, lines.map((l) => l.subtotal));
   lines.forEach((l, i) => {
     l.discount = discounts[i];
+    l.bulk = l.quantity >= BULK_MINIMUM ? Math.round(((l.subtotal - l.discount) * BULK_PERCENT) / 100) : 0;
   });
+  const bulk = lines.reduce((sum, l) => sum + l.bulk, 0);
+  const shipping = discounted - bulk >= FREE_SHIPPING_MINIMUM ? 0 : SHIPPING;
+  const tax = Math.round(((discounted - bulk) * TAX_PERCENT) / 100);
   const taxes = allocate(tax, lines.map((l) => l.subtotal - l.discount - l.bulk));
   lines.forEach((l, i) => {
     l.tax = taxes[i];
