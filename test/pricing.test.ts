@@ -73,3 +73,32 @@ test("takes 5% off a line of a dozen", () => {
   assert.equal(q.tax, 1642);
   assert.equal(q.total, 21600 - 1080 + 1642);
 });
+
+test("takes the bulk discount at exactly ten, not at nine", () => {
+  const ten = quote([{ sku: "MUG-01", quantity: 10 }]);
+  assert.equal(ten.bulk, 900);
+  assert.equal(ten.total, 18468);
+  assert.equal(quote([{ sku: "MUG-01", quantity: 9 }]).bulk, 0);
+});
+
+test("rounds the bulk discount to whole cents", () => {
+  const q = quote([{ sku: "CUP-04", quantity: 11 }]);
+  assert.equal(q.bulk, 989);
+  assert.ok(Number.isInteger(q.total));
+});
+
+test("splits tax across lines in proportion to what each costs after the bulk discount", () => {
+  const q = quote([{ sku: "MUG-01", quantity: 20 }, { sku: "KET-03", quantity: 1 }]);
+  assert.deepEqual(q.lines.map((l) => l.tax), [2736, 256]);
+});
+
+test("takes the bulk discount after the discount code and judges free shipping after both", () => {
+  const q = quote([{ sku: "MUG-01", quantity: 10 }], "WELCOME10");
+  assert.equal(q.discount, 1800);
+  assert.equal(q.bulk, 810);
+  assert.equal(q.lines[0].bulk, 810);
+
+  const cheap = quote([{ sku: "TEA-02", quantity: 10 }], "SAVE5");
+  assert.equal(cheap.bulk, Math.round(((cheap.subtotal - 500) * 5) / 100));
+  assert.equal(cheap.shipping, cheap.subtotal - 500 - cheap.bulk >= 5000 ? 0 : 499);
+});
