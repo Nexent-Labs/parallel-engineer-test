@@ -21,15 +21,16 @@ All money is whole cents.
 2. **Discount codes,** one per order, in any letter case:
    - `WELCOME10`: 10% off the subtotal.
    - `SAVE5`: $5 off a subtotal of $25 or more.
-3. **Shipping:** $4.99, and free when the subtotal after discounts is $50 or more.
-4. **Tax:** 8% of the subtotal after discounts, rounded to the nearest cent. Shipping is not taxed.
-5. **Total:** the subtotal after discounts, plus tax, plus shipping.
+3. **Bulk discount:** 5% off a line of 10 or more of one product, rounded to the nearest cent. It comes off after any discount code.
+4. **Shipping:** $4.99, and free when the subtotal after discounts and the bulk discount is $50 or more.
+5. **Tax:** 8% of the subtotal after discounts and the bulk discount, rounded to the nearest cent. Shipping is not taxed.
+6. **Total:** the subtotal after discounts and the bulk discount, plus tax, plus shipping.
 
-The discount and the tax are split across the order's lines in proportion to what each line costs, so every line knows what was actually paid for it.
+The code discount and the tax are split across the order's lines in proportion to what each line costs, so every line knows what was actually paid for it.
 
 ## Refunds
 
-A refund gives back what the customer paid for the returned items: each item's price after its share of the discount, plus its tax. Shipping is refunded only when everything in the order comes back. A refund never exceeds what the customer paid.
+A refund gives back what the customer paid for the returned items: each item's price after its share of the discount and any bulk discount, plus its tax. Shipping is refunded only when everything in the order comes back. A refund never exceeds what the customer paid.
 
 ## API
 

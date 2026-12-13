@@ -36,3 +36,10 @@ test("refuses to refund what wasn't bought", () => {
   assert.throws(() => refund(paid, [{ sku: "KET-03", quantity: 1 }]), orderError("not_in_order"));
   assert.throws(() => refund(paid, []), orderError("empty_refund"));
 });
+
+test("refunds a bulk line at the bulk price", () => {
+  const paid = quote([{ sku: "MUG-01", quantity: 20 }]);
+  const r = refund(paid, [{ sku: "MUG-01", quantity: 1 }]);
+  assert.equal(r.goods, 1710);
+  assert.equal(r.total, 1847);
+});
